@@ -121,6 +121,7 @@
   .consent input{margin-top:9px;accent-color:var(--violet)}
   .fine{font-size:12px;color:#867d89;margin:13px 0}
   .status{font-size:13px;color:#9f3844;min-height:20px}
+  .submission-feedback{font-size:13px;line-height:1.65;color:var(--violet-dark);min-height:0;margin:6px 0}
   .hidden-field{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;pointer-events:none}
   .success-box{padding:24px 0;max-width:570px}
   .success-box h3{color:var(--violet-dark)}
@@ -444,19 +445,18 @@ footer{font-size:14px;color:#615866}
         <div class="result-scribble" id="roleIcon" aria-hidden="true"></div>
       </div>
       <div class="info" id="groupHint" aria-live="polite"></div>
-      <div class="info">النتيجة مجرد اقتراح، وإنتِ بتختاري شو يناسبك. ما في تعيين أو إضافة تلقائية لمجموعات واتساب.</div>
       <div class="screen-controls"><button type="button" class="btn btn-outline" onclick="startQuiz()">أعيد الأسئلة</button><button type="button" class="btn" onclick="openJoin()">خلينا نتعرف عليكِ</button></div>
     </div>
     <div class="screen hidden" id="joinScreen">
       <div class="form-head"><span class="section-number">A little about you</span><h3>احكي لنا عنكِ.</h3><p>هاي استمارة اهتمام بالمشاركة في WIE AQU. تسجيلك هون مش عضوية IEEE الرسمية، ومش مطلوب منك تلتزمي بدور تنظيمي هلا.</p></div>
-      <form id="joinForm" onsubmit="submitJoin(event)">
+      <form id="joinForm" onsubmit="submitJoin(event)" novalidate>
         <div class="form-grid">
           <div class="field"><label class="field-label" for="fullName">الاسم الكامل <span class="required">*</span></label><input class="input" name="fullName" id="fullName" autocomplete="name" maxlength="100" required></div>
           <div class="field"><label class="field-label" for="email">البريد الإلكتروني <span class="required">*</span></label><input class="input" name="email" id="email" type="email" dir="ltr" autocomplete="email" maxlength="150" required placeholder="name@example.com"></div>
           <div class="field"><label class="field-label" for="major">التخصص <span class="required">*</span></label><input class="input" name="major" id="major" maxlength="100" required placeholder="مثلاً: هندسة حاسوب"></div>
           <div class="field"><label class="field-label" for="academicYear">السنة الدراسية <span class="required">*</span></label><select class="input" name="academicYear" id="academicYear" required><option value="">اختاري السنة</option><option value="First">الأولى</option><option value="Second">الثانية</option><option value="Third">الثالثة</option><option value="Fourth">الرابعة</option><option value="Fifth">الخامسة</option><option value="Graduate">دراسات عليا</option><option value="Other">أخرى</option></select></div>
           <div class="field"><label class="field-label" for="ieee">هل عندك عضوية IEEE؟ <span class="required">*</span></label><select class="input" name="ieee" id="ieee" required><option value="">اختاري</option><option value="Yes">نعم</option><option value="No">لا</option><option value="Not sure">مش متأكدة</option></select></div>
-          <div class="field"><label class="field-label" for="whatsapp">رقم واتساب (اختياري)</label><input class="input" name="whatsapp" id="whatsapp" type="tel" dir="ltr" maxlength="35" autocomplete="tel" placeholder="+970..."></div>
+          <div class="field"><label class="field-label" for="whatsapp">رقم الهاتف / واتساب <span class="required">*</span></label><input class="input" name="whatsapp" id="whatsapp" type="tel" dir="ltr" maxlength="35" autocomplete="tel" inputmode="tel" required placeholder="059xxxxxxx أو +97059xxxxxxx"></div>
         </div>
         <div class="field">
           <label class="field-label" for="preferredRole">أي فريق حابة تكوني جزءاً منه؟ <span class="required">*</span></label>
@@ -469,7 +469,7 @@ footer{font-size:14px;color:#615866}
             <option value="Membership and Outreach">العلاقات العامة والتواصل | PR & Outreach</option>
             <option value="Still exploring">لسه بدي أكتشف | Still Exploring</option>
           </select>
-          <p class="role-choice-help" id="roleChoiceHelp" aria-live="polite">بنحكيلك عن خطوات الانضمام للفريق المناسب بعد مراجعة الطلب.</p>
+          <p class="role-choice-help" id="roleChoiceHelp" aria-live="polite">اختاري المجال اللي بتحبيه، ورح نتواصل معك بعد التسجيل لنتعرف عليكِ أكثر.</p>
         </div>
         <div class="field"><span class="field-label">كيف بتحبي تشاركي؟ <span class="required">*</span></span>
           <div class="choice-paces">
@@ -494,12 +494,13 @@ footer{font-size:14px;color:#615866}
         <div class="hidden-field" aria-hidden="true"><label for="contact_ref">Reference</label><input id="contact_ref" name="contact_ref" tabindex="-1" autocomplete="off"></div>
         <label class="consent"><input type="checkbox" id="consent" required><span>أوافق على حفظ بياناتي لدى فريق IEEE AQU WIE للتواصل معي بشأن الأنشطة والتطوع. وبقدر أطلب حذف بياناتي بالتواصل مع صفحة النادي.</span></label>
         <div class="fine">الردود متاحة فقط للمسؤولات عن الاستقطاب. تعبئة النموذج ليست تسجيلاً في IEEE ولا قبولاً تلقائياً بمنصب قيادي.</div>
-        <p class="status" id="errorText" role="alert" aria-live="polite"></p>
+        <p class="status" id="errorText" role="alert" aria-live="assertive"></p>
+        <p class="submission-feedback" id="submissionFeedback" role="status" aria-live="polite"></p>
         <div class="screen-controls"><button type="button" class="btn btn-outline" onclick="showScreen('resultScreen')">رجوع</button><button type="submit" id="submitButton" class="btn">إرسال الاهتمام</button></div>
       </form>
     </div>
     <div class="screen hidden" id="successScreen" aria-live="polite">
-      <div class="success-box"><span class="success-mark" aria-hidden="true">WIE</span><h3 id="successHeading">وصلنا اهتمامك.</h3><p id="successCopy">مبسوطين إنك حابة تتعرفي علينا. رح نتواصل معك بخصوص الخطوة الجاية لما نراجع الردود.</p><div class="actions"><a class="btn" href="https://www.instagram.com/ieeeaqu_wie/" target="_blank" rel="noopener noreferrer">صفحتنا على إنستغرام</a><button type="button" class="btn btn-outline" onclick="resetAll()">العودة للبداية</button></div></div>
+      <div class="success-box"><span class="success-mark" aria-hidden="true">WIE</span><h3 id="successHeading">وصلنا تسجيلك!</h3><p id="successCopy">شكراً لاهتمامك بالانضمام لـWIE AQU. مبسوطين إنك حابة تكوني معنا، ورح نتواصل معك قريباً. أهلاً فيكِ بينا!</p><div class="actions"><a class="btn" href="https://www.instagram.com/ieeeaqu_wie/" target="_blank" rel="noopener noreferrer">صفحتنا على إنستغرام</a><button type="button" class="btn btn-outline" onclick="resetAll()">العودة للبداية</button></div></div>
     </div>
   </section>
 </main>
@@ -537,26 +538,12 @@ footer{font-size:14px;color:#615866}
     Connector:{name:'العلاقات العامة والتواصل',english:'PR & Outreach',description:'التواصل مع الطالبات والضيفات والتعريف بأنشطتنا.'},
     Exploring:{name:'لسه بدي أكتشف',english:'Still Exploring',description:'فيك تحضري وتجرّبي، وبعدين تحددي المجال اللي بتحبيه.'}
   };
-  // These are existing WhatsApp group names supplied by the WIE AQU team.
-  // This is information for orientation, not an automatic group invitation.
-  const groupNotes = {
-    Creator: 'التنسيق لهذا المجال ممكن يكون مع WIE Design وMedia WIE الموجودتين بالفعل.',
-    Organizer: 'لهذا المجال عندكم مجموعة Events Coordinator WIE.',
-    Connector: 'لهذا المجال عندكم مجموعة PR & Outreach Officer WIE.',
-    Innovator: 'الأنشطة التقنية بننسّقها مع فرق IEEE الحالية، وبنضيف مجموعة خاصة فقط إذا احتجنا.',
-    Exploring: 'فيك تبدأي بالتعرف على مجتمع WIE العام، وتختاري المجال اللي بتحبيه لاحقاً.'
-  };
-  const selectGroupNotes = {
-    'Media and Creative': groupNotes.Creator,
-    'Events and Programs': groupNotes.Organizer,
-    'Technical Activities': groupNotes.Innovator,
-    'Membership and Outreach': groupNotes.Connector,
-    'Still exploring': groupNotes.Exploring
-  };
+  // The result is an invitation to apply, not an assignment to an existing committee.
+  // Keep this message identical for all five quiz outcomes.
+  const resultInvitation = 'حلو إنك مهتمة بهالمجال! إذا حابة تكوني جزء من WIE AQU، كمّلي التسجيل، ورح نتواصل معك لنتعرف عليكِ أكثر ونحكي عن فرص المشاركة معنا.';
   function updateRoleHelp() {
-    const select = document.getElementById('preferredRole');
     const note = document.getElementById('roleChoiceHelp');
-    note.textContent = selectGroupNotes[select.value] || 'بنحكيلك عن خطوات الانضمام للفريق المناسب بعد مراجعة الطلب.';
+    note.textContent = 'اختاري المجال اللي بتحبيه، ورح نتواصل معك بعد التسجيل لنتعرف عليكِ أكثر.';
   }
   document.getElementById('preferredRole').addEventListener('change', updateRoleHelp);
 
@@ -583,13 +570,15 @@ footer{font-size:14px;color:#615866}
     if(!pendingSubmissionId || id!==pendingSubmissionId || !status)return;
     const form=document.getElementById('joinForm');
     const error=document.getElementById('errorText');
+    const feedback=document.getElementById('submissionFeedback');
     if(status.state==='pending')return;
     stopSubmissionCheck();
     resetSubmitButton();
+    feedback.textContent='';
     if(status.state==='saved'){
       form.reset();
-      document.getElementById('successHeading').textContent='وصلنا اهتمامك.';
-      document.getElementById('successCopy').textContent='تم حفظ تسجيلك بنجاح. رح نتواصل معك بعد مراجعة الطلبات.';
+      document.getElementById('successHeading').textContent='وصلنا تسجيلك!';
+      document.getElementById('successCopy').textContent='شكراً لاهتمامك بالانضمام لـWIE AQU. مبسوطين إنك حابة تكوني معنا، ورح نتواصل معك قريباً. أهلاً فيكِ بينا!';
       showScreen('successScreen');
     } else if(status.state==='duplicate'){
       error.textContent='هذا الإيميل مسجّل من قبل. شكراً لاهتمامك.';
@@ -607,42 +596,44 @@ footer{font-size:14px;color:#615866}
     document.head.appendChild(el);
   }
   function postToAppsScript(data){
+    const error=document.getElementById('errorText');
+    const feedback=document.getElementById('submissionFeedback');
     if(!backendReady){
-      document.getElementById('errorText').textContent='التسجيل غير مفعّل حالياً. تواصلي مع فريق WIE.';
+      error.textContent='التسجيل غير مفعّل حالياً. تواصلي مع فريق WIE.';
+      resetSubmitButton();
       return;
     }
     stopSubmissionCheck();
     const id=Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');
-    const frame=document.createElement('iframe');
-    frame.name='wie_submit_'+id;
-    frame.title='WIE registration transport';
-    frame.hidden=true;
-    frame.style.display='none';
-    const send=document.createElement('form');
-    send.method='POST';
-    send.action=APPS_SCRIPT_WEB_APP_URL;
-    send.target=frame.name;
-    send.acceptCharset='UTF-8';
-    send.style.display='none';
-    [['requestId',id],['payload',JSON.stringify(data)]].forEach(([name,value])=>{
-      const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;send.appendChild(input);
-    });
-    document.body.append(frame,send);
     pendingSubmissionId=id;
-    send.submit();
-    send.remove();
-    // Hidden iframe navigation can be blocked by browser framing policies; only the
-    // server's independent status check decides whether a submission succeeded.
-    const cleanup=()=>{frame.remove();};
-    pendingPoll=setInterval(()=>checkSubmissionStatus(id),1800);
+    feedback.textContent='جاري إرسال الطلب والتأكد من حفظه...';
+
+    // A simple cross-origin text/plain POST needs no CORS preflight.  The opaque
+    // response is NOT proof of saving: we verify the request ID via doGet status.
+    fetch(APPS_SCRIPT_WEB_APP_URL,{
+      method:'POST',
+      mode:'no-cors',
+      redirect:'follow',
+      cache:'no-store',
+      body:JSON.stringify({requestId:id,payload:data})
+    }).catch(err=>{
+      if(pendingSubmissionId!==id)return;
+      stopSubmissionCheck();resetSubmitButton();
+      feedback.textContent='';
+      error.textContent='صار خطأ بالاتصال مع خدمة التسجيل. تأكدي من الإنترنت وحاولي مرة ثانية.';
+      console.warn('WIE submission network error',err);
+    });
+
+    pendingPoll=setInterval(()=>checkSubmissionStatus(id),1600);
     pendingDeadline=setTimeout(()=>{
       if(pendingSubmissionId===id){
         stopSubmissionCheck();resetSubmitButton();
-        document.getElementById('errorText').textContent='ما قدرنا نتأكد من حفظ الطلب. راجعي الشيت أو تواصلي مع الفريق قبل إعادة الإرسال.';
+        feedback.textContent='';
+        error.textContent='ما وصل تأكيد حفظ الطلب من Google Sheets. لا تعيدي التسجيل قبل التأكد من الشيت أو التواصل مع فريق WIE.';
       }
-      cleanup();
-    },45000);
-    checkSubmissionStatus(id);
+    },30000);
+    // Wait briefly before first status check so that POST has time to arrive.
+    setTimeout(()=>checkSubmissionStatus(id),1200);
   }
   function setSteps(n){ ['s1','s2','s3'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',i<=n)); }
   function showScreen(id){
@@ -689,10 +680,12 @@ footer{font-size:14px;color:#615866}
     selectedMatch=(topScore===0||topRoles.length>1)?'Exploring':topRoles[0];
     document.getElementById('roleName').textContent=roles[selectedMatch].name;
     document.getElementById('roleNameEn').textContent=roles[selectedMatch].english;
-    document.getElementById('roleDescription').textContent=roles[selectedMatch].description;document.getElementById('roleIcon').textContent='WIE';document.getElementById('groupHint').textContent=groupNotes[selectedMatch];
+    document.getElementById('roleDescription').textContent=roles[selectedMatch].description;document.getElementById('roleIcon').textContent='WIE';document.getElementById('groupHint').textContent=resultInvitation;
     showScreen('resultScreen');
   }
   function openJoin(){
+    document.getElementById('errorText').textContent='';
+    document.getElementById('submissionFeedback').textContent='';
     if(!selectedMatch){startQuiz();return;}
     const suggested={Creator:'Media and Creative',Organizer:'Events and Programs',Innovator:'Technical Activities',Connector:'Membership and Outreach',Exploring:'Still exploring'};
     const select=document.getElementById('preferredRole');
@@ -702,16 +695,42 @@ footer{font-size:14px;color:#615866}
     showScreen('joinScreen');
   }
   function submitJoin(event){
-    event.preventDefault();const form=document.getElementById('joinForm');if(!form.reportValidity())return;
+    event.preventDefault();
+    const form=document.getElementById('joinForm');
+    const error=document.getElementById('errorText');
+    const feedback=document.getElementById('submissionFeedback');
+    error.textContent='';feedback.textContent='';
+    // With novalidate, our submit handler always runs and can explain failures.
+    const invalid=form.querySelector(':invalid');
+    if(invalid){
+      const labels={fullName:'الاسم الكامل',email:'البريد الإلكتروني',major:'التخصص',academicYear:'السنة الدراسية',ieee:'عضوية IEEE',whatsapp:'رقم الهاتف / واتساب',preferredRole:'الفريق المفضل',consent:'الموافقة على حفظ البيانات'};
+      const field=labels[invalid.id]||(invalid.name==='pace'?'طريقة المشاركة':'الحقول المطلوبة');
+      error.textContent='في معلومة ناقصة أو غير صحيحة: '+field+'. راجعيها وحاولي مرة ثانية.';
+      invalid.scrollIntoView({behavior:'smooth',block:'center'});
+      invalid.focus({preventScroll:true});
+      if(invalid.reportValidity)invalid.reportValidity();
+      return;
+    }
+    const phoneInput=document.getElementById('whatsapp');
+    const phone=phoneInput.value.trim();
+    const phoneDigits=phone.replace(/\D/g,'');
+    if (!/^\+?[0-9()\-\s]{7,35}$/.test(phone) || phoneDigits.length<7 || phoneDigits.length>15) {
+      error.textContent='يرجى إدخال رقم هاتف صحيح حتى نقدر نتواصل معك.';
+      phoneInput.scrollIntoView({behavior:'smooth',block:'center'});
+      phoneInput.focus({preventScroll:true});
+      return;
+    }
     const data=Object.fromEntries(new FormData(form).entries());
+    data.whatsapp=phone;
     data.match=selectedMatch;
     data.favorites=Array.from(form.querySelectorAll('input[name="favorite"]:checked')).map(el=>el.value);
     data.consent=document.getElementById('consent').checked;
-    const error=document.getElementById('errorText');error.textContent='';
+    if(!selectedMatch){error.textContent='ارجعي للأسئلة الثلاثة وشوفي نتيجتك قبل التسجيل.';return;}
     if(!backendReady){error.textContent='التسجيل غير مفعّل حالياً. تواصلي مع فريق WIE.';return;}
-    const submit=document.getElementById('submitButton');submit.disabled=true;submit.textContent='جاري الإرسال...';
+    const submit=document.getElementById('submitButton');
+    submit.disabled=true;submit.textContent='جاري الإرسال...';
     try { postToAppsScript(data); }
-    catch(err){ resetSubmitButton();error.textContent='صار خطأ بالاتصال. حاولي مرة ثانية.'; }
+    catch(err){resetSubmitButton();feedback.textContent='';error.textContent='صار خطأ بالاتصال. حاولي مرة ثانية.';console.warn('WIE submit error',err);}
   }
   function resetAll(){document.getElementById('joinForm').reset();answers=[null,null,null];selectedMatch=null;showScreen('introScreen');}
 
