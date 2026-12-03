@@ -604,36 +604,41 @@ footer{font-size:14px;color:#615866}
       return;
     }
     stopSubmissionCheck();
-    const id=Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    const frame=document.createElement('iframe');
+    frame.name='wie_submit_'+id;
+    frame.title='WIE registration transport';
+    frame.setAttribute('aria-hidden','true');
+    frame.style.display='none';
+    const transport=document.createElement('form');
+    transport.method='POST';
+    transport.action=APPS_SCRIPT_WEB_APP_URL;
+    transport.target=frame.name;
+    transport.acceptCharset='UTF-8';
+    transport.style.display='none';
+    [['requestId',id],['payload',JSON.stringify(data)]].forEach(([name,value])=>{
+      const input=document.createElement('input');
+      input.type='hidden';input.name=name;input.value=value;
+      transport.appendChild(input);
+    });
+    document.body.append(frame,transport);
     pendingSubmissionId=id;
     feedback.textContent='جاري إرسال الطلب والتأكد من حفظه...';
-
-    // A simple cross-origin text/plain POST needs no CORS preflight.  The opaque
-    // response is NOT proof of saving: we verify the request ID via doGet status.
-    fetch(APPS_SCRIPT_WEB_APP_URL,{
-      method:'POST',
-      mode:'no-cors',
-      redirect:'follow',
-      cache:'no-store',
-      body:JSON.stringify({requestId:id,payload:data})
-    }).catch(err=>{
-      if(pendingSubmissionId!==id)return;
-      stopSubmissionCheck();resetSubmitButton();
-      feedback.textContent='';
-      error.textContent='صار خطأ بالاتصال مع خدمة التسجيل. تأكدي من الإنترنت وحاولي مرة ثانية.';
-      console.warn('WIE submission network error',err);
-    });
-
+    try {transport.submit();}
+    catch(err){
+      stopSubmissionCheck();resetSubmitButton();feedback.textContent='';
+      error.textContent='تعذّر الاتصال بخدمة التسجيل. حاولي مرة ثانية.';
+      frame.remove();console.error('WIE form submission error',err);return;
+    } finally {transport.remove();}
     pendingPoll=setInterval(()=>checkSubmissionStatus(id),1600);
     pendingDeadline=setTimeout(()=>{
       if(pendingSubmissionId===id){
-        stopSubmissionCheck();resetSubmitButton();
-        feedback.textContent='';
-        error.textContent='ما وصل تأكيد حفظ الطلب من Google Sheets. لا تعيدي التسجيل قبل التأكد من الشيت أو التواصل مع فريق WIE.';
+        stopSubmissionCheck();resetSubmitButton();feedback.textContent='';
+        error.textContent='ما قدرنا نتأكد من حفظ الطلب. تواصلي مع فريق WIE قبل إعادة الإرسال.';
       }
-    },30000);
-    // Wait briefly before first status check so that POST has time to arrive.
-    setTimeout(()=>checkSubmissionStatus(id),1200);
+      frame.remove();
+    },45000);
+    setTimeout(()=>checkSubmissionStatus(id),1400);
   }
   function setSteps(n){ ['s1','s2','s3'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',i<=n)); }
   function showScreen(id){
